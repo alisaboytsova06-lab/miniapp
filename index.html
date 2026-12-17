@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Прогноз профбюро на 2027</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #1a1f3c 0%, #2d3a6e 60%, #4a4e8f 100%);
+    color: #fff;
+    padding: 24px;
+    text-align: center;
+  }
+  .logo {
+    font-size: 44px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .sub {
+    font-size: 13px;
+    opacity: 0.75;
+    margin-bottom: 28px;
+  }
+  .card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 18px;
+    padding: 28px 22px;
+    max-width: 420px;
+    width: 100%;
+    min-height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    line-height: 1.55;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.25s ease;
+  }
+  .card.loading { opacity: 0.35; }
+  .hint {
+    margin-top: 10px;
+    font-size: 12px;
+    opacity: 0.55;
+  }
+  button {
+    margin-top: 26px;
+    background: linear-gradient(135deg, #f7c948, #e8a825);
+    color: #2b2b2b;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 34px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(247, 201, 72, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  button:active { transform: scale(0.96); }
+  button:hover { box-shadow: 0 8px 26px rgba(247, 201, 72, 0.5); }
+  .footer {
+    margin-top: 34px;
+    font-size: 12px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+  <div class="logo">🔮⚖️</div>
+  <h1>ПРОФБЮРО ЮРФАКА ПРЕДСТАВЛЯЕТ</h1>
+  <div class="sub">официальный прогноз на 2027 год</div>
+
+  <div class="card" id="card">Нажми на кнопку — и узнай, что ждёт тебя в 2027 году 👀</div>
+  <div class="hint" id="hint"></div>
+
+  <button onclick="newPrediction()">Получить предсказание</button>
+
+  <div class="footer">Профбюро юрфака • точность прогнозов 146%</div>
+
+<script>
+// ===== СПИСОК ПРЕДСКАЗАНИЙ: просто добавляй/меняй строки в кавычках =====
+const predictions = [
+  "Профбюро прогнозирует: в 2027 году ты сдашь все зачёты с первого раза — статистика на твоей стороне!",
+  "В 2027 году тебя ждёт стажировка мечты — профбюро уже согласовало график.",
+  "2027: ты наконец-то разберёшься с курсовой, и научный руководитель скажет «отлично».",
+  "Профбюро предупреждает: в марте 2027 возможны дедлайны — планируй заранее.",
+  "Твой главный успех 2027 — ты будешь находить нужную норму в КонсультантПлюс за 30 секунд.",
+  "По данным профбюро, в 2027 году твоя посещаемость станет легендой факультета.",
+  "Прогноз: в 2027 ты будешь тем самым студентом, у которого все конспекты в порядке.",
+  "Профбюро фиксирует: в мае 2027 тебя ждёт успех на практике — отзыв будет «отлично».",
+  "В 2027 году ты откроешь для себя силу тайм-менеджмента — и это изменит всё.",
+  "Согласно внутреннему прогнозу профбюро: твоя курсовая станет примером для младших курсов.",
+  "2027: ты научишься писать правовые заключения так, что даже преподаватель улыбнётся.",
+  "Профбюро предвидит: в октябре 2027 у тебя будет идеальный баланс учёбы и отдыха.",
+  "Главный прогноз: в 2027 ты поймёшь, что «не успеваю» — это временно, а «я справляюсь» — навсегда.",
+  "Профбюро сообщает: в 2027 году ты выиграешь хотя бы одну олимпиаду или конкурс. Возможно, даже по подаче заявки.",
+  "Наша статистика неумолима: в 2027 году хотя бы один преподаватель запомнит твою фамилию — в хорошем смысле.",
+  "Прогноз профбюро: в 2027 ты откроешь закон, который нельзя выучить. Но его и не будет на экзамене.",
+  "Профбюро гарантирует: в 2027 году столовая порадует тебя хотя бы трижды.",
+  "Специальный прогноз: в 2027 году твой вопрос на паре окажется самым умным в аудитории.",
+  "Профбюро вычислило: в 2027 тебе повезёт с посадочным местом в аудитории рядом с розеткой.",
+  "Внутренние данные профбюро: в 2027 году твоя студенческая станет неожиданно нужной — где-то точно дадут скидку."
+];
+
+// ===== ДАЛЕЕ НИЧЕГО МЕНЯТЬ НЕ НУЖНО =====
+let lastIndex = -1;
+
+function newPrediction() {
+  const card = document.getElementById('card');
+  const hint = document.getElementById('hint');
+  card.classList.add('loading');
+  hint.textContent = 'Профбюро сверяется со звёздами и ГК РФ…';
+
+  setTimeout(() => {
+    let i;
+    do {
+      i = Math.floor(Math.random() * predictions.length);
+    } while (i === lastIndex && predictions.length > 1);
+    lastIndex = i;
+    card.textContent = predictions[i];
+    card.classList.remove('loading');
+    hint.textContent = 'Предсказание №' + (i + 1) + '. Профбюро не несёт ответственности за его исполнение.';
+  }, 700);
+
+  // Лёгкая вибрация в Telegram (если поддерживается)
+  try { Telegram.WebApp.HapticFeedback.impactOccurred('medium'); } catch (e) {}
+}
+
+// Адаптация под тему Telegram
+try {
+  Telegram.WebApp.expand();
+  Telegram.WebApp.setHeaderColor('#1a1f3c');
+} catch (e) {}
+</script>
+</body>
+</html>
