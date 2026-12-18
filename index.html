@@ -9,7 +9,7 @@
   body {
     margin: 0;
     font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
-    background: #1a1f3c;
+    background: linear-gradient(180deg, #232a54 0%, #2f3768 45%, #4a5290 100%);
     color: #fff;
     display: flex;
     flex-direction: column;
@@ -22,33 +22,34 @@
   }
   .emoji { font-size: 42px; }
   h1 { font-size: 24px; margin: 12px 0 6px; }
-  .sub { color: #b8bde0; font-size: 14px; margin-bottom: 18px; }
-  .lead { font-size: 15px; margin: 0 0 16px; }
+  .sub { color: #c3c8ee; font-size: 15px; margin-bottom: 22px; }
+  .lead { font-size: 16px; margin: 0 0 22px; max-width: 340px; }
   #card {
-    min-height: 90px;
-    font-size: 18px;
-    line-height: 1.45;
-    padding: 16px;
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 14px;
-    margin: 0 auto 12px;
+    min-height: 120px;
+    font-size: 19px;
+    line-height: 1.5;
+    padding: 24px 20px;
+    background: rgba(255,255,255,.10);
+    border-radius: 20px;
+    margin: 0 auto 14px;
     max-width: 340px;
+    box-sizing: border-box;
     transition: opacity .3s;
   }
   #card.loading { opacity: .35; }
-  #hint { color: #8a90b8; font-size: 12px; min-height: 32px; max-width: 340px; margin: 0 auto; }
+  #hint { color: #b3b9e0; font-size: 13px; min-height: 34px; max-width: 340px; margin: 0 auto; }
   #btn {
-    margin-top: 18px;
-    padding: 14px 30px;
+    margin-top: 20px;
+    padding: 15px 34px;
     font-size: 17px;
     border: none;
-    border-radius: 12px;
+    border-radius: 999px;
     background: #f5c542;
     color: #1a1f3c;
     font-weight: 600;
   }
   #btn:active { transform: scale(.97); }
-  .footer { margin-top: 26px; color: #8a90b8; font-size: 12px; }
+  .footer { margin-top: 28px; color: #a9afdd; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -157,7 +158,7 @@ function newPrediction() {
 
 try {
   Telegram.WebApp.expand();
-  Telegram.WebApp.setHeaderColor('#1a1f3c');
+  Telegram.WebApp.setHeaderColor('#232a54');
 } catch (e) {}
 </script>
 </body>
