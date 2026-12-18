@@ -160,7 +160,21 @@ const predictions = [
   "Главный прогноз: в 2027 ты поймёшь, что «не успеваю» — это временно, а «я справляюсь» — навсегда"
 ];
 // ===== ДАЛЕЕ НИЧЕГО МЕНЯТЬ НЕ НУЖНО =====
-let lastIndex = -1;
+let deck = [];
+let lastShown = null;
+
+// Перемешиваем колоду (алгоритм Фишера–Йетса)
+function shuffleDeck() {
+  deck = predictions.slice();
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  // чтобы первое предсказание после перетасовки не совпало с последним показанным
+  if (deck[deck.length - 1] === lastShown && deck.length > 1) {
+    [deck[deck.length - 1], deck[0]] = [deck[0], deck[deck.length - 1]];
+  }
+}
 
 function newPrediction() {
   const card = document.getElementById('card');
@@ -169,14 +183,12 @@ function newPrediction() {
   hint.textContent = 'Профбюро сверяется со звёздами и ГК РФ…';
 
   setTimeout(() => {
-    let i;
-    do {
-      i = Math.floor(Math.random() * predictions.length);
-    } while (i === lastIndex && predictions.length > 1);
-    lastIndex = i;
-    card.textContent = predictions[i];
+    if (deck.length === 0) shuffleDeck();
+    const text = deck.pop();
+    lastShown = text;
+    card.textContent = text;
     card.classList.remove('loading');
-    hint.textContent = 'Предсказание №' + (i + 1) + '. Профбюро не несёт ответственности за его исполнение.';
+    hint.textContent = 'Предсказание №' + (predictions.indexOf(text) + 1) + ' из ' + predictions.length + '. Профбюро не несёт ответственности за его исполнение.';
   }, 700);
 
   // Лёгкая вибрация в Telegram (если поддерживается)
